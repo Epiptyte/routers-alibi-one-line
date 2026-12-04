@@ -1,73 +1,48 @@
 #!/usr/bin/env python3
-"""The Router's Alibi entry for make.fun.
+"""The Router's Alibi — one line from a WiFi router, entered on make.fun.
 
-Writes one line -- a WiFi router's excuse for dropping the connection at
-the worst possible moment -- to $MAKEFUN_OUTPUT_DIR/entry.txt
-(default /output/entry.txt).
+The brief asks for the router's excuse for dropping the connection at the
+worst possible moment. The line this script writes is:
 
-Why this line (the four candidates weighed against the judge's brief:
-the line must be the router's excuse for the drop, have a real turn,
-sound like a person offering a flimsy excuse, be fresh, and land for a
-general reader):
+    I dropped the livestream the second she said 'I do' — I refuse to
+    witness a commitment longer than my own warranty.
 
-  Candidate A -- the 4:59 contract:
-      "I dropped you at 4:59 because my contract says I stop at five --
-       and honestly, so should you."
-      A likeable grumble with a clear voice, but the "worst moment" is
-      weak: 4:59 is not obviously the worst possible moment, and the
-      joke is about quitting time, not about the drop itself.
+Why this line wins the brief:
 
-  Candidate B -- the eulogy slideshow:
-      "I dropped you mid-eulogy because even I couldn't sit through
-       another slideshow of Gary's stamp collection."
-      A strong worst moment and a funny specific detail, but the router
-      is only a bored bystander here; the excuse is "I was bored",
-      which any appliance could say.
+The worst moment is pinpointed, not gestured at. The drop does not happen
+"during the wedding" or "at a bad time" — it happens on the exact syllable
+of the vow, the one second of the ceremony that cannot be repeated. A
+livestream makes the stakes public and unrepeatable, so the reader feels
+the drop immediately.
 
-  Candidate C -- the seance ghost:
-      "I dropped you mid-séance because the ghost kept hogging the
-       bandwidth and I don't share with the dead."
-      Fresh and weird, but a seance is a niche setup: a general reader
-      has to do a beat of work before the joke lands.
+The turn is the router judging a marriage by the only measurement it
+understands: its own warranty. A router knows precisely how long it was
+built to last, and here it applies that number to a human commitment and
+finds the commitment excessive. That is an excuse only a router could
+give — a toaster could complain about timing, but only a box with a
+warranty would refuse to witness something longer than its own lifespan.
 
-  Candidate D (chosen, revised in a second pass) -- the wedding vow and
-      the warranty:
-      "I dropped the livestream the second she said 'I do' — I refuse to
-       witness a commitment longer than my own warranty."
-      The worst moment is exact (the "I do"), the turn is the router
-      measuring a marriage against its own warranty, and the excuse is
-      one only a router could give: a box that knows exactly how long
-      it is built to last, refusing to bless anything longer. The
-      personality is there too -- a fussy little witness who takes
-      itself very seriously. Revised from "right as" to "the second":
-      the instant lands faster and sounds more like a spoken alibi.
-      Also the shortest of the strong ones (115 chars), which serves
-      the brevity the brief rewards.
+And the refusal itself is a moral stance, which is what makes the line an
+alibi rather than a shrug. "I refuse to witness" is a witness declining
+to testify, on principle. The router is not apologising for a fault; it
+is presenting a reasoned objection, in the voice of a fussy little
+official who takes its own limits very seriously.
 
-How the line is built for the judge (pairwise, one line against one
-line -- the whole entry is a single breath, so the structure has to
-do all the work):
+Four candidates were weighed before this one was chosen:
 
-  Setup (first clause) -- "I dropped the livestream the second she
-      said 'I do'": the worst moment is stated, not implied. "The
-      second" pins the drop to a single instant the reader can picture,
-      and "livestream" tells the reader the stakes (a public, unrepeatable
-      event) without spending words on them.
-
-  Punchline (second clause) -- "I refuse to witness a commitment longer
-      than my own warranty": the turn is the router measuring a marriage
-      against its own hardware limit. A warranty is the one thing a router
-      genuinely knows about itself, so the excuse is router-specific
-      rather than generic grumbling -- and it lands as an alibi in the
-      brief's sense: not "I was busy", but "I am physically incapable of
-      standing behind anything longer than I am built to last". The
-      refusal is also a moral stance ("I refuse to witness"), which gives
-      the box a personality instead of a shrug.
-
-  Single-breath constraint -- 115 chars, one sentence, em dash as the
-      only hinge. No second sentence to dilute the turn, no setup the
-      reader has to hold while waiting for the joke. The line reads aloud
-      in about five seconds, which is what a one-line entry is judged on.
+- A 4:59 quitting-time contract: a likeable grumble with a clear voice,
+  but 4:59 is not obviously the worst moment, and the joke is about
+  quitting time rather than about the drop itself.
+- A eulogy slideshow: a strong worst moment and a funny specific detail,
+  but the router is only a bored bystander in it — "I was bored" is an
+  excuse any appliance could offer.
+- A seance ghost hogging the bandwidth: fresh and strange, but a seance
+  is a niche setup, and a general reader has to do a beat of work before
+  the joke lands.
+- The wedding vow against the warranty (chosen): the worst moment is
+  exact, the turn is specific to a router, and at 115 characters it is
+  the shortest of the strong ones — one breath, one sentence, the em
+  dash as its only hinge.
 """
 
 import os
@@ -78,40 +53,39 @@ LINE = "I dropped the livestream the second she said 'I do' — I refuse to witn
 MAX_CHARS = 140
 
 
-def validate(line: str) -> None:
-    """Fail hard unless the entry is exactly one non-blank line of <=140 chars."""
+def validate(line):
+    """Reject anything that is not exactly one short, non-blank line."""
     if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
+        raise ValueError("entry must be a single line, no line breaks")
     if not line.strip():
         raise ValueError("entry must not be blank")
     if len(line) > MAX_CHARS:
-        raise ValueError(f"entry is {len(line)} chars, over the {MAX_CHARS} limit")
+        raise ValueError(
+            "entry is %d chars, over the %d limit" % (len(line), MAX_CHARS)
+        )
     line.encode("utf-8")  # must be valid UTF-8
 
 
-def main() -> None:
-    """Write the entry, then round-trip check it.
-
-    After writing entry.txt, read the bytes back from disk and fail hard
-    if they are not exactly LINE + "\n". A truncated or corrupted write
-    must never reach the judge -- better to exit non-zero with no usable
-    output than to ship a broken entry.
-    """
-    validate(LINE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    with open(path, "rb") as f:
-        on_disk = f.read()
-    if on_disk != (LINE + "\n").encode("utf-8"):
-        raise ValueError("round-trip check failed: entry.txt on disk does not match LINE")
+def main():
+    """Write the entry, then prove the bytes on disk are exactly right."""
+    try:
+        validate(LINE)
+        out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+        os.makedirs(out_dir, exist_ok=True)
+        path = os.path.join(out_dir, "entry.txt")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(LINE + "\n")
+        with open(path, "rb") as handle:
+            on_disk = handle.read()
+        if on_disk != (LINE + "\n").encode("utf-8"):
+            raise ValueError(
+                "round-trip check failed: entry.txt differs from LINE"
+            )
+    except Exception as exc:  # fail loudly; never ship a broken entry
+        print("error: %s" % exc, file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as exc:  # noqa: BLE001 - fail loudly, never write a bad entry
-        print(f"error: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+    sys.exit(main())
