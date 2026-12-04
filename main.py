@@ -43,6 +43,18 @@ Four candidates were weighed before this one was chosen:
   exact, the turn is specific to a router, and at 115 characters it is
   the shortest of the strong ones — one breath, one sentence, the em
   dash as its only hinge.
+
+Why the script fails hard instead of fixing things up:
+
+validate() rejects rather than repairs. A line that is blank, multi-line,
+over the limit, or not valid UTF-8 raises instead of being truncated or
+tidied, because any silent repair would change what the judge reads
+without anyone noticing — a trimmed line is a different line. The
+round-trip check after writing exists for the same reason: it reads
+entry.txt back from disk and compares bytes, so a truncated or corrupted
+write is caught here, loudly, instead of reaching the judge as a broken
+entry. A failed run with no usable output is better than a quiet run
+that ships the wrong line.
 """
 
 import os
